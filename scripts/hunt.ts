@@ -1,21 +1,33 @@
 #!/usr/bin/env npx tsx
 /**
- * CLI: run one autonomous hunt cycle.
- * Usage: npm run hunt
+ * CLI hunt cycle — blocked while HUNTING_ENABLED is not true.
  */
-import { runHuntCycle } from "../src/lib/agent/orchestrator";
-import { ensureCandidate } from "../src/lib/db/repository";
-import { closeDb } from "../src/lib/db/client";
+import { isHuntingEnabled, isSupabaseConfigured } from "../src/lib/supabase/admin";
 
 async function main() {
-  ensureCandidate();
-  const result = await runHuntCycle();
-  console.log(JSON.stringify(result, null, 2));
-  closeDb();
+  if (!isSupabaseConfigured()) {
+    console.error("Supabase no configurado. Define NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.");
+    process.exit(1);
+  }
+  if (!isHuntingEnabled()) {
+    console.log(
+      JSON.stringify(
+        {
+          disabled: true,
+          reason: "hunting_disabled",
+          message: "HUNTING_ENABLED no es true. No se buscan empleos.",
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+  console.error("Hunting runtime aún no re-cableado a Supabase en esta iteración.");
+  process.exit(1);
 }
 
 main().catch((err) => {
   console.error(err);
-  closeDb();
   process.exit(1);
 });

@@ -6,12 +6,22 @@ import type { Candidate } from "@/lib/types";
 const inputClass =
   "w-full rounded-xl border border-[var(--line)] bg-white/85 px-3 py-2.5 font-[inherit]";
 
-export function ProfileClient({ initialProfile }: { initialProfile: Candidate }) {
+export function ProfileClient({
+  initialProfile,
+  readOnly = false,
+}: {
+  initialProfile: Candidate;
+  readOnly?: boolean;
+}) {
   const [profile, setProfile] = useState(initialProfile);
   const [pending, startTransition] = useTransition();
   const [msg, setMsg] = useState("");
 
   function save() {
+    if (readOnly) {
+      setMsg("Conecta Supabase para guardar el perfil.");
+      return;
+    }
     startTransition(async () => {
       const res = await fetch("/api/profile", {
         method: "PUT",
@@ -38,6 +48,11 @@ export function ProfileClient({ initialProfile }: { initialProfile: Candidate })
         <p className="mt-2 text-sm text-[var(--ink-soft)]">
           Base para scoring, CV ATS y cartas. Completa con tu CV real.
         </p>
+        {readOnly ? (
+          <p className="mt-2 text-sm text-[var(--warn)]">
+            Modo lectura: falta configurar Supabase en Vercel.
+          </p>
+        ) : null}
         {msg ? <p className="mt-2 text-sm text-[var(--sea-deep)]">{msg}</p> : null}
       </div>
 
@@ -133,7 +148,7 @@ export function ProfileClient({ initialProfile }: { initialProfile: Candidate })
 
       <button
         onClick={save}
-        disabled={pending}
+        disabled={pending || readOnly}
         className="rounded-xl bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
       >
         {pending ? "Guardando…" : "Guardar perfil"}

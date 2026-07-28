@@ -1,61 +1,51 @@
-# HuntOS — Autonomous AI Job Hunter
+# HuntOS
 
-Sistema autónomo de búsqueda laboral para perfiles tech (Full Stack / Angular / TypeScript / Laravel / Supabase).
+Sistema autónomo de job hunting (Full Stack / Chile) sobre **Next.js + Supabase + Vercel**.
 
-## Qué hace
+## Estado actual
 
-1. **Busca** en RemoteOK, Remotive, Jobicy, Arbeitnow, Himalayas + empresas objetivo + fuentes Chile/LATAM.
-2. **Deduplica** por fingerprint (empresa + título + ubicación).
-3. **Puntúa** 0–100: técnico, salarial, seniority, idioma, remoto, estabilidad, crecimiento, cultural, frescura, empresa objetivo.
-4. **Decide**
-   - `> 90` → auto-aplica (CV ATS + carta únicos)
-   - `75–90` → cola de aprobación
-   - `< 75` → descarta
-5. **Investiga** empresa (producto, stack, cultura, funding, Glassdoor cache).
-6. **Aprende** de rechazos y actualiza keywords/estrategia.
-7. **Dashboard** con métricas, alertas y pipeline.
+- Infra productiva: Supabase (Postgres) + Vercel
+- **Búsqueda de empleos DESACTIVADA** (`HUNTING_ENABLED=false`)
+- Dashboard en modo setup / monitoreo
 
-Se detiene la búsqueda activa solo cuando hay una oferta en estado `accepted`.
+## Setup productivo
 
-## Stack
+### 1. Supabase
 
-- Next.js (App Router) + TypeScript + Tailwind
-- SQLite (`better-sqlite3`) en `data/huntos.db`
-- Fuentes HTTP públicas + catálogo de empresas objetivo
+1. Crea/abre un proyecto en [Supabase](https://supabase.com/dashboard)
+2. SQL Editor → pega y ejecuta:
+   `supabase/migrations/20260728220000_huntos_schema.sql`
+3. Copia URL y keys (Settings → API)
 
-## Setup
+### 2. Variables en Vercel
+
+| Variable | Valor |
+|----------|--------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role (solo server) |
+| `HUNTING_ENABLED` | `false` |
+
+### 3. Deploy
+
+Conecta este repo a un proyecto Vercel (nuevo, p. ej. `huntos` / `jobs`) y despliega.
 
 ```bash
 npm install
-npm run hunt      # primer ciclo vía CLI
-npm run dev      # dashboard en http://localhost:3000
+npm run build
+npm run dev
 ```
 
-En el dashboard: **Ejecutar ciclo de búsqueda**.
+Health: `GET /api/health`
 
 ## Scripts
 
 | Script | Descripción |
 |--------|-------------|
-| `npm run dev` | UI + API |
-| `npm run hunt` | Un ciclo autónomo |
-| `npm run build` | Build producción |
-| `npm run start` | Servidor producción |
+| `npm run dev` | Local |
+| `npm run build` | Build |
+| `npm run hunt` | Bloqueado mientras hunting esté off |
 
-## Perfil
+## Nota sobre “se queda pegado”
 
-Edita en `/profile` o ajusta defaults en `src/lib/config.ts`.
-
-## API
-
-- `POST /api/agent/hunt` — ciclo de búsqueda
-- `GET /api/dashboard` — métricas
-- `GET /api/jobs` — vacantes
-- `GET/POST /api/applications` — pipeline / aprobar / rechazar / aceptar oferta
-- `GET/PUT /api/profile` — candidato
-
-## Notas
-
-- Las “auto-aplicaciones” generan CV + carta y marcan estado `applied`; el envío real al ATS externo requiere abrir la URL o integrar APIs por fuente.
-- LinkedIn/Indeed/Glassdoor no exponen APIs abiertas: se modelan vía fuentes públicas equivalentes + empresas objetivo.
-- Programa `npm run hunt` en cron diario para búsqueda continua.
+No usar `vercel login` / OAuth interactivo en agentes cloud: espera un navegador que no existe. Preferir Vercel MCP o Git → Vercel. Autenticar Supabase MCP en Cursor Desktop si hace falta operar la DB desde el agente.
