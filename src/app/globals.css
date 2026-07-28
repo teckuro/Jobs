@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #14212b;
+  --ink-soft: #3a4a57;
+  --paper: #f3f1eb;
+  --paper-2: #e7eef2;
+  --sea: #0b6e6b;
+  --sea-deep: #094f4d;
+  --copper: #b85c38;
+  --copper-soft: #d4896a;
+  --line: #cfd8de;
+  --ok: #1f7a4c;
+  --warn: #9a6b12;
+  --bad: #9b3b3b;
+  --card: rgba(255, 255, 255, 0.72);
+  --shadow: 0 18px 50px rgba(20, 33, 43, 0.08);
+  --background: var(--paper);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #d9ebea 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #f0e2d8 0%, transparent 50%),
+    linear-gradient(180deg, #eef3f6 0%, var(--paper) 45%, #e8eef2 100%);
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid rgba(207, 216, 222, 0.9);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+
+.score-excellent {
+  color: var(--ok);
+}
+.score-good {
+  color: var(--warn);
+}
+.score-low {
+  color: var(--bad);
+}
+.score-muted {
+  color: var(--ink-soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.anim-rise {
+  animation: rise 0.55s ease-out both;
+}
+.anim-rise-delay-1 {
+  animation: rise 0.55s ease-out 0.08s both;
+}
+.anim-rise-delay-2 {
+  animation: rise 0.55s ease-out 0.16s both;
+}
+.anim-pulse {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+.anim-sweep {
+  animation: sweep 0.7s ease-out both;
+}
